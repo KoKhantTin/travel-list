@@ -17,12 +17,24 @@ export default function App() {
     setItems((items) => items.filter((item) => item.id !== id));
   }
 
+  function handleToogleItem(id) {
+    setItems((items) =>
+      items.map((item) =>
+        item.id === id ? { ...item, packed: !item.packed } : item,
+      ),
+    );
+  }
+
   return (
     <div className="app">
       <Logo />
       <Form onAddItem={handleAddItem} />
-      <PackingList items={items} onDeleteItem={handleDelete} />
-      <Stats />
+      <PackingList
+        items={items}
+        onDeleteItem={handleDelete}
+        onToogleItem={handleToogleItem}
+      />
+      <Stats items={items} />
     </div>
   );
 }
@@ -70,21 +82,31 @@ function Form({ onAddItem }) {
   );
 }
 
-function PackingList({ items, onDeleteItem }) {
+function PackingList({ items, onDeleteItem, onToogleItem }) {
   return (
     <div className="list">
       <ul>
         {items.map((item) => (
-          <Item item={item} key={item.id} onDeleteItem={onDeleteItem} />
+          <Item
+            item={item}
+            key={item.id}
+            onDeleteItem={onDeleteItem}
+            onToogleItem={onToogleItem}
+          />
         ))}
       </ul>
     </div>
   );
 }
 
-function Item({ item, onDeleteItem }) {
+function Item({ item, onDeleteItem, onToogleItem }) {
   return (
     <li>
+      <input
+        type="checkbox"
+        value={item.packed}
+        onChange={() => onToogleItem(item.id)}
+      />
       <span style={item.packed ? { textDecoration: "line-through" } : { item }}>
         {item.quantity} {item.description}
       </span>
@@ -93,10 +115,24 @@ function Item({ item, onDeleteItem }) {
   );
 }
 
-function Stats() {
+function Stats({ items }) {
+  if (!items.length)
+    return (
+      <p className="stats">
+        <em>Start adding some items to your packing list 🚀</em>
+      </p>
+    );
+  const numItems = items.length;
+  const numPacket = items.filter((item) => item.packed).length;
+  const percentage = Math.round((numPacket / numItems) * 100);
+
   return (
     <footer className="stats">
-      You have ❌ items on your list, and you already packed ❌ (❌%){" "}
+      <em>
+        {percentage === 100
+          ? "You got everything! Ready To go 💪"
+          : `You have ${numItems} items on your list, and you already packed ${numPacket} (${percentage}%)`}
+      </em>
     </footer>
   );
 }
